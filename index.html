@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>乘法消消乐 · 99乘法表</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#8fd6ff 0%,#c3eaff 42%,#e9f9ff 100%);
+  min-height:100vh;display:flex;justify-content:center;align-items:flex-start;
+  padding:10px 10px 26px;overflow-x:hidden;color:#4a3418;
+}
+
+/* ---------- 卡通草地背景 ---------- */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.sun{position:absolute;top:-56px;right:-52px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,#fffbd1 0%,#ffe066 42%,rgba(255,224,102,0) 72%)}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.92}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.c1{width:88px;height:26px;left:5%;top:52px}
+.c1::before{width:36px;height:36px;left:12px;top:-17px}
+.c1::after{width:26px;height:26px;right:14px;top:-12px}
+.c2{width:66px;height:20px;right:8%;top:118px;opacity:.8}
+.c2::before{width:26px;height:26px;left:10px;top:-12px}
+.c2::after{width:20px;height:20px;right:10px;top:-9px}
+.c3{width:104px;height:22px;left:40%;top:14px;opacity:.6}
+.c3::before{width:30px;height:30px;left:20px;top:-14px}
+.hill{position:absolute;left:-20%;right:-20%;bottom:26vh;height:230px;
+  border-radius:50% 50% 0 0/100% 100% 0 0;background:#8ade67;opacity:.75}
+.hill.back{bottom:34vh;left:-40%;right:20%;height:200px;background:#a6e88a;opacity:.6}
+.grass{position:absolute;left:0;right:0;bottom:0;height:34vh;
+  background:linear-gradient(180deg,#8ce36c 0%,#54b53d 52%,#3a9d2d 100%);
+  box-shadow:0 -6px 0 rgba(255,255,255,.18) inset}
+.grass::before{content:"";position:absolute;inset:0;
+  background-image:repeating-linear-gradient(76deg,rgba(255,255,255,.12) 0 4px,rgba(255,255,255,0) 4px 26px)}
+.grass::after{content:"";position:absolute;left:0;right:0;top:10%;bottom:0;
+  background-image:
+    radial-gradient(circle at 12% 30%,#fff 0 4px,transparent 5px),
+    radial-gradient(circle at 12% 30%,#ffd166 0 1.6px,transparent 2.4px),
+    radial-gradient(circle at 82% 58%,#fff 0 4px,transparent 5px),
+    radial-gradient(circle at 82% 58%,#ff9fb2 0 1.6px,transparent 2.4px),
+    radial-gradient(circle at 58% 82%,#fff 0 3.4px,transparent 4.4px),
+    radial-gradient(circle at 58% 82%,#ffd166 0 1.4px,transparent 2.2px),
+    radial-gradient(circle at 30% 68%,#fff 0 3px,transparent 4px)}
+.blade{position:absolute;bottom:34vh;width:0;height:0;
+  border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:26px solid #4fae3a;opacity:.9}
+.blade.b1{left:6%;transform:rotate(-12deg)}
+.blade.b2{left:90%;transform:rotate(14deg);border-bottom-color:#3f9c2f}
+.blade.b3{left:73%;transform:rotate(-8deg);border-bottom-width:20px}
+
+/* ---------- 主体 ---------- */
+.app{position:relative;z-index:1;width:100%;max-width:430px;display:flex;flex-direction:column;gap:8px}
+.title{margin:2px 0 0;text-align:center;font-size:23px;font-weight:900;letter-spacing:2px;
+  color:#fff;text-shadow:0 2px 0 #5aa83c,0 4px 0 #468c2f,0 8px 16px rgba(20,70,10,.35)}
+.sub{margin:-2px 0 2px;text-align:center;font-size:12px;color:#3f6b2d;font-weight:600}
+.sub b{color:#d9662a}
+.hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.82);border:2px solid #fff;border-radius:999px;
+  padding:3px 13px;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(60,110,40,.18)}
+.pill b{color:#e0702a;font-size:15px}
+.panel{background:rgba(255,255,255,.5);border:3px solid rgba(255,255,255,.92);
+  border-radius:24px;padding:10px;backdrop-filter:blur(6px);
+  box-shadow:0 12px 26px rgba(40,100,30,.22);position:relative}
+.board-wrap{position:relative;width:100%;height:270px;overflow:visible}
+.board{position:absolute;top:0;left:50%;width:300px;height:270px;
+  transform-origin:top center;transform:translateX(-50%) scale(1)}
+
+/* ---------- 牌 ---------- */
+.card{position:absolute;width:56px;height:56px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:19px;color:#5a3b12;cursor:pointer;
+  background:linear-gradient(180deg,#fffdf3,#ffeab6 60%,#ffdd9b);
+  border:2px solid #e0ab54;
+  box-shadow:0 3px 0 #cf9540,0 6px 10px rgba(90,60,20,.22);
+  transition:transform .15s ease,box-shadow .15s ease;
+  user-select:none;-webkit-user-select:none}
+.card:hover{transform:translateY(-2px)}
+.card .back{display:none;font-size:21px;color:#fff;opacity:.92;text-shadow:0 2px 0 rgba(0,0,0,.16)}
+.card.covered{
+  cursor:default;color:transparent;
+  background:linear-gradient(180deg,#a6dcf2,#74bcdd 58%,#5aaacd);
+  border-color:#4c92b8;
+  box-shadow:0 3px 0 #3f80a4,0 6px 10px rgba(20,60,80,.22)}
+.card.covered:hover{transform:none}
+.card.covered .face{display:none}
+.card.covered .back{display:block}
+.card.pop{animation:pop .3s ease}
+.card.nope{animation:nope .3s ease}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes nope{0%,100%{transform:translateX(0)}30%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
+
+/* ---------- 算式条 ---------- */
+.eq{height:28px;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;letter-spacing:1px;color:#5c6b52;transition:color .2s}
+.eq.ok{color:#2ba14f}
+.eq.bad{color:#e0473c}
+.eq.tip{color:#c2701f}
+
+/* ---------- 卡槽 ---------- */
+.tray{display:flex;gap:10px;justify-content:center;margin-top:2px}
+.slot{width:56px;height:56px;border-radius:13px;border:2px dashed rgba(110,150,90,.5);
+  background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:19px;color:#5a3b12;transition:transform .15s,background .15s}
+.slot.filled{border-style:solid;border-color:#e0ab54;
+  background:linear-gradient(180deg,#fffdf3,#ffeab6 60%,#ffdd9b);
+  box-shadow:0 3px 0 #cf9540,0 6px 10px rgba(90,60,20,.2)}
+.slot.drop{animation:drop .22s ease}
+.tray.shake{animation:nope .42s ease}
+@keyframes drop{0%{transform:scale(1.25) rotate(-6deg)}100%{transform:scale(1) rotate(0)}}
+
+/* ---------- 按钮 ---------- */
+.btns{display:flex;gap:12px;justify-content:center;margin-top:4px}
+button{font-family:inherit;font-weight:800;font-size:14px;color:#fff;border:none;border-radius:15px;
+  padding:10px 22px;cursor:pointer;letter-spacing:1px;
+  background:linear-gradient(180deg,#7ed957,#4aa832);box-shadow:0 4px 0 #35871f,0 8px 12px rgba(30,90,20,.25);
+  transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #35871f}
+button.ghost{background:linear-gradient(180deg,#ffd166,#f0a72e);box-shadow:0 4px 0 #cf8415,0 8px 12px rgba(120,80,10,.25)}
+button.ghost:active{box-shadow:0 2px 0 #cf8415}
+button:disabled{filter:grayscale(.5);opacity:.7;cursor:default}
+button.pulse{animation:pulse 1s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+/* ---------- 弹窗 ---------- */
+.overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+  background:rgba(20,50,20,.45);backdrop-filter:blur(3px);padding:20px}
+.overlay.show{display:flex}
+.dialog{width:100%;max-width:300px;background:#fffdf3;border:4px solid #ffeab6;border-radius:24px;
+  padding:22px 20px;text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.3);animation:pop .3s ease}
+.dialog h2{margin:0 0 8px;font-size:21px;color:#3f7a2c}
+.dialog p{margin:0 0 16px;font-size:13px;line-height:1.7;color:#7c7358}
+.dialog .btns{margin:0}
+</style>
+</head>
+<body>
+<div class="bg">
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="hill back"></div>
+  <div class="hill"></div>
+  <div class="blade b1"></div>
+  <div class="blade b2"></div>
+  <div class="blade b3"></div>
+  <div class="grass"></div>
+</div>
+
+<div class="app">
+  <h1 class="title">乘法消消乐</h1>
+  <p class="sub">翻开上层牌，凑出 <b>a × b = c</b> 三张即可消除</p>
+  <div class="hud">
+    <span class="pill">剩余 <b id="left">27</b> 张</span>
+    <span class="pill">已消 <b id="score">0</b> 组</span>
+  </div>
+  <div class="panel">
+    <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
+  </div>
+  <div class="eq" id="eq">选择 3 张牌</div>
+  <div class="tray" id="tray">
+    <div class="slot"></div><div class="slot"></div><div class="slot"></div>
+  </div>
+  <div class="btns">
+    <button id="shuffleBtn" class="ghost">洗牌</button>
+    <button id="restartBtn">重新开始</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="dialog" id="dialog"></div></div>
+<script>
+const CARD = 56, STEP = 58;
+const LAYOUT = [
+  { layer: 0, cols: 5, rows: 3, ox: 6,  oy: 90 },
+  { layer: 1, cols: 3, rows: 3, ox: 64, oy: 61 },
+  { layer: 2, cols: 3, rows: 1, ox: 64, oy: 32 }
+];
+
+const board    = document.getElementById('board');
+const boardWrap= document.getElementById('boardWrap');
+const trayEl   = document.getElementById('tray');
+const eqEl     = document.getElementById('eq');
+const leftEl   = document.getElementById('left');
+const scoreEl  = document.getElementById('score');
+const overlay  = document.getElementById('overlay');
+const dialog   = document.getElementById('dialog');
+const slots    = [...trayEl.querySelectorAll('.slot')];
+
+let cards = [];     // 全部牌
+let picked = [];    // 已放进卡槽的牌（最多 3 张）
+let score = 0;
+let locked = false; // 判定动画期间锁定
+
+const positions = [];
+LAYOUT.forEach(L => {
+  for (let r = 0; r < L.rows; r++)
+    for (let c = 0; c < L.cols; c++)
+      positions.push({ x: L.ox + c * STEP, y: L.oy + r * STEP, layer: L.layer });
+});
+
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = rnd(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 每层都按「因数、因数、得数」成组发牌，牌堆看起来更像真的叠牌
+function dealByLayer() {
+  const map = new Map();
+  const byLayer = {};
+  positions.forEach(p => (byLayer[p.layer] = byLayer[p.layer] || []).push(p));
+  Object.values(byLayer).forEach(ps => {
+    const nums = [];
+    for (let i = 0; i < ps.length / 3; i++) {
+      const a = 2 + rnd(8), b = 2 + rnd(8);
+      nums.push(a, b, a * b);
+    }
+    shuffle(nums);
+    ps.forEach((p, i) => map.set(p, nums[i]));
+  });
+  return map;
+}
+
+function isCovered(card) {
+  return cards.some(o => o !== card && !o.removed && o.layer > card.layer &&
+    Math.abs(o.x - card.x) < CARD - 4 && Math.abs(o.y - card.y) < CARD - 4);
+}
+
+function fit() {
+  const k = Math.min(1, boardWrap.clientWidth / 300);
+  board.style.transform = `translateX(-50%) scale(${k})`;
+  boardWrap.style.height = (270 * k) + 'px';
+}
+
+function setEq(text, cls) {
+  eqEl.textContent = text;
+  eqEl.className = 'eq' + (cls ? ' ' + cls : '');
+}
+
+function renderTray() {
+  slots.forEach((s, i) => {
+    const c = picked[i];
+    if (c) {
+      s.textContent = c.num;
+      s.classList.add('filled');
+    } else {
+      s.textContent = '';
+      s.classList.remove('filled');
+    }
+  });
+}
+
+function updateHud() {
+  leftEl.textContent = cards.filter(c => !c.removed).length;
+  scoreEl.textContent = score;
+}
+
+function newGame() {
+  cards = []; picked = []; score = 0; locked = false;
+  overlay.classList.remove('show');
+  board.innerHTML = '';
+  const dealt = dealByLayer();
+
+  positions.forEach((p, i) => {
+    const num = dealt.get(p);
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.style.left = p.x + 'px';
+    el.style.top = p.y + 'px';
+    el.style.zIndex = 10 + p.layer * 10;
+    el.innerHTML = `<span class="face">${num}</span><span class="back">?</span>`;
+    board.appendChild(el);
+
+    const card = { id: i, num, x: p.x, y: p.y, layer: p.layer, el, removed: false, seen: false };
+    el.addEventListener('click', () => onCardClick(card));
+    cards.push(card);
+  });
+
+  updateAll();
+  updateHud();
+  renderTray();
+  setEq('选择 3 张牌', '');
+  fit();
+}
+
+// 结算所有牌的遮挡状态（上层压住 → 显示背面）
+function updateAll() {
+  cards.forEach(c => {
+    if (c.removed) { c.el.style.display = 'none'; return; }
+    c.el.style.display = 'flex';
+    const cov = isCovered(c);
+    const wasCov = c.el.classList.contains('covered');
+    c.el.classList.toggle('covered', cov);
+    if (c.seen && wasCov && !cov) {
+      c.el.classList.remove('pop');
+      void c.el.offsetWidth;
+      c.el.classList.add('pop');
+    }
+    c.seen = true;
+  });
+}
+
+function onCardClick(card) {
+  if (locked || card.removed) return;
+  if (isCovered(card)) {
+    card.el.classList.remove('nope');
+    void card.el.offsetWidth;
+    card.el.classList.add('nope');
+    return;
+  }
+  if (picked.length >= 3) return;
+
+  picked.push(card);
+  card.removed = true;
+  renderTray();
+  const slot = slots[picked.length - 1];
+  slot.classList.remove('drop');
+  void slot.offsetWidth;
+  slot.classList.add('drop');
+  updateAll();
+  updateHud();
+
+  if (picked.length === 3) {
+    judge();
+  } else {
+    setEq(`还需选择 ${3 - picked.length} 张`, 'tip');
+  }
+}
+
+// 判断三张牌能否组成 a × b = c
+function equationOf(nums) {
+  const [a, b, c] = nums;
+  if (a * b === c) return `${a} × ${b} = ${c}`;
+  if (a * c === b) return `${a} × ${c} = ${b}`;
+  if (b * c === a) return `${b} × ${c} = ${a}`;
+  return null;
+}
+
+function judge() {
+  locked = true;
+  const nums = picked.map(c => c.num);
+  const eq = equationOf(nums);
+
+  if (eq) {
+    setEq(eq + '  ✔', 'ok');
+    setTimeout(() => {
+      picked.forEach(c => c.el.remove());
+      picked = [];
+      score++;
+      renderTray();
+      updateAll();
+      updateHud();
+      setEq('选择 3 张牌', '');
+      locked = false;
+      if (cards.every(c => c.removed)) return winScreen();
+      if (!hasMove()) autoReshuffle();
+    }, 430);
+  } else {
+    setEq('✘ 不成立，牌退回去啦', 'bad');
+    trayEl.classList.add('shake');
+    setTimeout(() => {
+      trayEl.classList.remove('shake');
+      picked.forEach(c => { c.removed = false; });
+      picked = [];
+      renderTray();
+      updateAll();
+      updateHud();
+      locked = false;
+      if (!hasMove()) autoReshuffle();
+      else setEq('换三张再试试', 'tip');
+    }, 620);
+  }
+}
+
+// 当前露出的牌里，是否还存在可消除的三张
+function hasMove() {
+  const free = cards.filter(c => !c.removed && !isCovered(c));
+  if (free.length < 3) return false;
+  for (let i = 0; i < free.length; i++)
+    for (let j = i + 1; j < free.length; j++)
+      for (let k = j + 1; k < free.length; k++)
+        if (equationOf([free[i].num, free[j].num, free[k].num])) return true;
+  return false;
+}
+
+function winScreen() {
+  dialog.innerHTML = `
+    <h2>太棒啦！全部消完</h2>
+    <p>共消除 <b>${score}</b> 组乘法<br>99 乘法表你越来越熟练了</p>
+    <div class="btns"><button id="againBtn">再来一局</button></div>`;
+  overlay.classList.add('show');
+  document.getElementById('againBtn').onclick = newGame;
+}
+
+// 露出的牌凑不成乘法时，自动整理牌面，避免卡死
+function autoReshuffle() {
+  locked = true;
+  setEq('露出的牌凑不成乘法，自动整理牌面…', 'tip');
+  setTimeout(() => { locked = false; doShuffle(true); }, 700);
+}
+
+// 剩下的牌太挤、露出来的不到 3 张时，把它们摊开到牌桌上（全部可点）
+function spread(alive) {
+  const perRow = Math.min(5, alive.length);
+  const rows = Math.ceil(alive.length / perRow);
+  alive.forEach((c, i) => {
+    const r = Math.floor(i / perRow);
+    const col = i % perRow;
+    const inRow = Math.min(perRow, alive.length - r * perRow);
+    const startX = (300 - (inRow - 1) * STEP - CARD) / 2;
+    c.x = Math.round(startX + col * STEP);
+    c.y = 206 - (rows - 1 - r) * STEP;
+    c.layer = 0;
+    c.el.style.left = c.x + 'px';
+    c.el.style.top = c.y + 'px';
+    c.el.style.zIndex = 10;
+  });
+}
+
+// 把剩下的数字在牌之间挪位置（数字不变），尽量凑出可消除的三张
+function tryShuffleNums(alive) {
+  const nums = alive.map(c => c.num);
+  for (let t = 0; t < 80; t++) {
+    shuffle(nums);
+    alive.forEach((c, i) => {
+      c.num = nums[i];
+      c.el.querySelector('.face').textContent = nums[i];
+    });
+    updateAll();
+    if (hasMove()) return true;
+  }
+  return false;
+}
+
+// 实在凑不出时，把剩下的数字整体重发一遍（成组的乘法），保证接着能玩
+function dealNums(alive) {
+  const groups = Math.floor(alive.length / 3);
+  for (let t = 0; t < 200; t++) {
+    const nums = [];
+    for (let i = 0; i < groups; i++) {
+      const a = 2 + rnd(8), b = 2 + rnd(8);
+      nums.push(a, b, a * b);
+    }
+    shuffle(nums);
+    alive.forEach((c, i) => {
+      c.num = nums[i];
+      c.el.querySelector('.face').textContent = nums[i];
+    });
+    updateAll();
+    if (hasMove()) return;
+  }
+}
+
+function doShuffle(auto) {
+  if (locked) return;
+  if (picked.length) {
+    picked.forEach(c => { c.removed = false; });
+    picked = [];
+    renderTray();
+    updateAll();
+  }
+
+  const alive = cards.filter(c => !c.removed);
+  if (alive.length < 3) return;
+
+  // 先只挪动数字；不行就把牌摊开再试；最后才重发数字
+  if (!tryShuffleNums(alive)) {
+    spread(alive);
+    if (!tryShuffleNums(alive)) dealNums(alive);
+  }
+
+  updateHud();
+  alive.forEach(c => {
+    c.el.classList.remove('pop');
+    void c.el.offsetWidth;
+    c.el.classList.add('pop');
+  });
+  setEq(auto ? '牌面已重新整理，继续消除吧' : '牌洗好啦，继续消除吧', 'tip');
+}
+
+document.getElementById('shuffleBtn').onclick = () => doShuffle(false);
+document.getElementById('restartBtn').onclick = newGame;
+window.addEventListener('resize', fit);
+
+newGame();
+document.fonts && document.fonts.ready.then(fit);
+setTimeout(fit, 60);
+
+
+</script>
+
+
+</body></html>
